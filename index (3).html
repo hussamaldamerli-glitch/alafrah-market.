@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ماركت الأفراح - التوصيل والمكافآت</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ماركت الأفراح">
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --gold: #f59e0b; --text: #f8fafc; --muted: #94a3b8; --green: #10b981; --red: #ef4444; }
+        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+        header { text-align: center; padding: 20px; border-bottom: 1px solid #334155; }
+        header h1 { margin: 0; color: var(--gold); }
+        .badge { background: rgba(16,185,129,0.15); border: 1px solid var(--green); color: #34d399; text-align: center; padding: 8px; margin: 12px auto; max-width: 560px; border-radius: 8px; font-weight: bold; }
+        .container { max-width: 560px; margin: 0 auto; padding: 0 14px; }
+        .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; }
+        input, select, textarea { width: 100%; padding: 11px; border: 1px solid #475569; border-radius: 8px; margin-bottom: 10px; background: #0f172a; color: #fff; }
+        button { border: none; border-radius: 8px; padding: 11px; font-weight: bold; cursor: pointer; }
+        .btn-gold { background: var(--gold); color: #0f172a; width: 100%; }
+        .btn-wa { background: #25D366; color: #020617; width: 100%; font-size: 1rem; }
+        .bar-wrap { background: #0f172a; height: 20px; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+        .bar-val { background: linear-gradient(90deg, var(--gold), var(--green)); height: 100%; width: 0%; text-align: center; color: #000; font-size: 0.8rem; font-weight: bold; line-height: 20px; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 99; overflow-y: auto; padding: 15px; }
+        .modal-box { max-width: 520px; margin: 15px auto; background: var(--card); border-radius: 14px; padding: 18px; border: 1px solid var(--gold); }
+        .cust-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #0f172a; border-radius: 8px; margin-bottom: 8px; border: 1px solid #334155; gap: 6px; flex-wrap: wrap; }
+        .cust-winner { border: 2px solid var(--red); background: rgba(239, 68, 68, 0.2); }
+        .cust-winner strong { color: #f87171; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🛒 ماركت الأفراح</h1>
+    <p style="color:var(--muted); margin:5px 0 0;">توصيل سريع لباب بيتك • اجمع فواتيرك واربح حسم</p>
+</header>
+
+<div class="container">
+    <div class="badge">🚚 التوصيل مجاني بالكامل ضمن نطاق قدسيا</div>
+
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0;">🎁 عداد مكافآت الفواتير</h3>
+            <span style="color:var(--gold); font-weight:bold;" id="goalLabel">الهدف: 15 فاتورة</span>
+        </div>
+        <div id="regBox">
+            <input type="text" id="cName" placeholder="الاسم الكامل">
+            <input type="tel" id="cPhone" placeholder="رقم الموبايل">
+            <button class="btn-gold" onclick="registerUser()">تفعيل العداد وحفظ بياناتي</button>
+        </div>
+        <div id="statBox" style="display:none;">
+            <div style="display:flex; justify-content:space-between;">
+                <span>أهلاً بك: <strong id="uName" style="color:var(--gold);"></strong></span>
+                <button onclick="editUser()" style="background:#334155; color:#fff; padding:4px 10px; font-size:0.8rem;">تعديل</button>
+            </div>
+            <p style="margin:10px 0 4px;">فواتيرك الحالية: <strong id="uCount" style="color:var(--green); font-size:1.1rem;">0</strong> من <span id="uTarget">15</span></p>
+            <div class="bar-wrap"><div class="bar-val" id="uBar">0%</div></div>
+            <p id="uMsg" style="margin:0; font-size:0.85rem; color:var(--muted);"></p>
+        </div>
+    </div>
+
+    <div class="card" id="offersCard" style="display:none;">
+        <h3 style="margin-top:0;">🔥 عروض ومواد مميزة</h3>
+        <div id="offersList"></div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">❓ استفسار عن توفر مادة وسعرها</h3>
+        <div style="display:flex; gap:6px;">
+            <input type="text" id="inqInp" placeholder="اكتب اسم المادة..." style="margin:0;">
+            <button onclick="sendInquiry()" style="background:#2563eb; color:#fff; white-space:nowrap;">استفسار 📲</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0;">📝 قائمة طلباتك</h3>
+            <button onclick="cart=[]; renderCart();" style="background:#334155; color:#fff; padding:5px 10px; font-size:0.8rem;">مسح</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="itemInp" placeholder="✍️ اكتب أي غرض تريده..." style="margin:0;">
+            <button onclick="addItem()" style="background:#334155; color:#fff; white-space:nowrap;">+ إضافة</button>
+        </div>
+        <ul id="cartList" style="list-style:none; padding:0; margin:0 0 12px;"></ul>
+        <select id="zoneSel">
+            <option value="ضمن نطاق قدسيا (توصيل مجاني 🚚)">المنطقة: ضمن نطاق قدسيا (توصيل مجاني 🚚)</option>
+            <option value="خارج نطاق قدسيا">المنطقة: خارج نطاق قدسيا</option>
+        </select>
+        <textarea id="addrInp" rows="2" placeholder="العنوان بالتفصيل في قدسيا..."></textarea>
+        <button class="btn-wa" onclick="sendOrder()">🚀 إرسال الطلب لواتساب ماركت الأفراح</button>
+    </div>
+
+    <div style="text-align:center;">
+        <span onclick="openAdmin()" style="color:#64748b; font-size:0.85rem; cursor:pointer;">🔒 إدارة الماركت</span>
+    </div>
+</div>
+
+<div class="modal" id="adminModal">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px; margin-bottom:12px;">
+            <h3 style="margin:0; color:var(--gold);">🔐 لوحة تحكم إدارة الماركت</h3>
+            <button onclick="closeAdmin()" style="background:var(--red); color:#fff; padding:6px 12px;">إغلاق ✕</button>
+        </div>
+
+        <h4>1️⃣ إعدادات الهدف والحسم والواتساب:</h4>
+        <label style="font-size:0.8rem; color:var(--muted);">عدد الفواتير المطلوب للهدف:</label>
+        <input type="number" id="setGoal">
+        <label style="font-size:0.8rem; color:var(--muted);">نسبة الحسم (%):</label>
+        <input type="number" id="setDiscount">
+        <label style="font-size:0.8rem; color:var(--muted);">رقم واتساب الماركت (مع 963):</label>
+        <input type="text" id="setWa">
+        <label style="font-size:0.8rem; color:var(--muted);">كلمة سر الإدارة:</label>
+        <input type="text" id="setPass">
+        <button class="btn-gold" onclick="saveSettings()" style="margin-bottom:16px;">💾 حفظ الإعدادات</button>
+
+        <h4 style="border-top:1px dashed #475569; padding-top:12px;">2️⃣ قائمة الزبائن والفواتير (الأحمر = حقق الهدف):</h4>
+        <div id="customersList"></div>
+
+        <h4 style="border-top:1px dashed #475569; padding-top:12px; margin-top:16px;">3️⃣ إضافة عرض جديد:</h4>
+        <input type="text" id="offName" placeholder="اسم المادة أو العرض">
+        <input type="text" id="offPrice" placeholder="السعر">
+        <button class="btn-gold" onclick="addOffer()">+ إضافة عرض</button>
+        <div id="admOffers" style="margin-top:10px;"></div>
+    </div>
+</div>
+
+<script>
+    const DB_URL = "";
+    let cfg = JSON.parse(localStorage.getItem('afrah_cfg')) || { goal: 15, discount: 5, wa: "963950002131", pass: "1234" };
+    let me = JSON.parse(localStorage.getItem('afrah_me')) || null;
+    let offers = JSON.parse(localStorage.getItem('afrah_offers')) || [];
+    let cart = [];
+
+    function applyCfg() {
+        document.getElementById('goalLabel').textContent = `الهدف: ${cfg.goal} فاتورة`;
+        document.getElementById('uTarget').textContent = cfg.goal;
+    }
+
+    async function syncMe() {
+        if (!me) return;
+        document.getElementById('regBox').style.display = 'none';
+        document.getElementById('statBox').style.display = 'block';
+        document.getElementById('uName').textContent = me.name;
+        if (DB_URL) {
+            try {
+                const res = await fetch(`${DB_URL}/users/${me.phone}.json`);
+                const data = await res.json();
+                if (data) me.count = data.count || 0;
+            } catch(e) {}
+        }
+        const pct = Math.min(100, Math.round((me.count / cfg.goal) * 100));
+        document.getElementById('uCount').textContent = me.count;
+        document.getElementById('uBar').style.width = pct + "%";
+        document.getElementById('uBar').textContent = pct + "%";
+        document.getElementById('uMsg').innerHTML = me.count >= cfg.goal
+            ? `<strong style="color:var(--green)">🎉 مبروك! حققت هدف ${cfg.goal} فاتورة وتستحق حسم ${cfg.discount}%!</strong>`
+            : `باقي لك <strong>${cfg.goal - me.count}</strong> فواتير للحصول على حسم ${cfg.discount}%`;
+    }
+
+    async function registerUser() {
+        const name = document.getElementById('cName').value.trim();
+        const phone = document.getElementById('cPhone').value.trim().replace(/\s+/g, '');
+        if (!name || !phone) return alert("يرجى إدخال الاسم ورقم الموبايل");
+        me = { name, phone, count: me ? me.count : 0 };
+        localStorage.setItem('afrah_me', JSON.stringify(me));
+        let allUsers = JSON.parse(localStorage.getItem('afrah_local_users')) || {};
+        allUsers[phone] = me;
+        localStorage.setItem('afrah_local_users', JSON.stringify(allUsers));
+        if (DB_URL) {
+            try { await fetch(`${DB_URL}/users/${phone}.json`, { method: 'PATCH', body: JSON.stringify(me) }); } catch(e) {}
+        }
+        syncMe();
+    }
+
+    function editUser() {
+        document.getElementById('cName').value = me.name;
+        document.getElementById('cPhone').value = me.phone;
+        document.getElementById('regBox').style.display = 'block';
+        document.getElementById('statBox').style.display = 'none';
+    }
+
+    function renderOffers() {
+        const card = document.getElementById('offersCard');
+        card.style.display = offers.length ? 'block' : 'none';
+        document.getElementById('offersList').innerHTML = offers.map(o =>
+            `<div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:10px; border-radius:8px; margin-bottom:8px;">
+                <div><strong>${o.name}</strong><br><small style="color:var(--gold);">${o.price}</small></div>
+                <button onclick="cart.push('${o.name} (${o.price})'); renderCart();" style="background:var(--gold); color:#000; padding:6px 12px;">+ أضف</button>
+            </div>`).join('');
+        document.getElementById('admOffers').innerHTML = offers.map((o, i) =>
+            `<div style="display:flex; justify-content:space-between; background:#0f172a; padding:8px; border-radius:6px; margin-bottom:6px;">
+                <span>${o.name} (${o.price})</span>
+                <button onclick="offers.splice(${i},1); localStorage.setItem('afrah_offers', JSON.stringify(offers)); renderOffers();" style="background:var(--red); color:#fff; padding:4px 8px;">حذف</button>
+            </div>`).join('');
+    }
+
+    function addOffer() {
+        const name = document.getElementById('offName').value.trim();
+        const price = document.getElementById('offPrice').value.trim();
+        if (!name) return;
+        offers.push({ name, price });
+        localStorage.setItem('afrah_offers', JSON.stringify(offers));
+        document.getElementById('offName').value = '';
+        document.getElementById('offPrice').value = '';
+        renderOffers();
+    }
+
+    function renderCart() {
+        document.getElementById('cartList').innerHTML = cart.map((x, i) =>
+            `<li style="display:flex; justify-content:space-between; background:#0f172a; padding:8px; border-radius:6px; margin-bottom:6px;">
+                <span>${x}</span><span onclick="cart.splice(${i},1); renderCart();" style="color:var(--red); cursor:pointer;">✕</span>
+            </li>`).join('');
+    }
+
+    function addItem() {
+        const val = document.getElementById('itemInp').value.trim();
+        if (!val) return;
+        cart.push(val);
+        document.getElementById('itemInp').value = '';
+        renderCart();
+    }
+
+    function sendInquiry() {
+        const q = document.getElementById('inqInp').value.trim();
+        if (!q) return alert("اكتب اسم المادة أولاً");
+        window.open(`https://wa.me/${cfg.wa}?text=${encodeURIComponent(`استفسار عن مادة: ${q}`)}`, '_blank');
+    }
+
+    async function sendOrder() {
+        if (!cart.length) return alert("القائمة فارغة!");
+        const addr = document.getElementById('addrInp').value.trim();
+        if (!addr) return alert("اكتب العنوان بالتفصيل");
+        if (me) {
+            me.count = (me.count || 0) + 1;
+            localStorage.setItem('afrah_me', JSON.stringify(me));
+            let allUsers = JSON.parse(localStorage.getItem('afrah_local_users')) || {};
+            allUsers[me.phone] = me;
+            localStorage.setItem('afrah_local_users', JSON.stringify(allUsers));
+            if (DB_URL) {
+                try { await fetch(`${DB_URL}/users/${me.phone}.json`, { method: 'PATCH', body: JSON.stringify(me) }); } catch(e) {}
+            }
+            syncMe();
+        }
+        const msg = `*طلب جديد - ماركت الأفراح*\nالاسم: ${me ? me.name : 'غير مسجل'}\nالموبايل: ${me ? me.phone : 'غير مسجل'}\nالمنطقة: ${document.getElementById('zoneSel').value}\nالعنوان: ${addr}\nالطلبات:\n- ${cart.join('\n- ')}`;
+        window.open(`https://wa.me/${cfg.wa}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openAdmin() {
+        if (prompt("كلمة سر الإدارة:") !== cfg.pass) return alert("كلمة السر خاطئة!");
+        document.getElementById('adminModal').style.display = 'block';
+        document.getElementById('setGoal').value = cfg.goal;
+        document.getElementById('setDiscount').value = cfg.discount;
+        document.getElementById('setWa').value = cfg.wa;
+        document.getElementById('setPass').value = cfg.pass;
+        loadCustomers();
+    }
+
+    function closeAdmin() { document.getElementById('adminModal').style.display = 'none'; }
+
+    function saveSettings() {
+        cfg.goal = parseInt(document.getElementById('setGoal').value) || 15;
+        cfg.discount = parseInt(document.getElementById('setDiscount').value) || 5;
+        cfg.wa = document.getElementById('setWa').value.trim() || "963950002131";
+        cfg.pass = document.getElementById('setPass').value.trim() || "1234";
+        localStorage.setItem('afrah_cfg', JSON.stringify(cfg));
+        applyCfg();
+        alert("تم حفظ الإعدادات بنجاح!");
+    }
+
+    async function loadCustomers() {
+        const box = document.getElementById('customersList');
+        box.innerHTML = "جاري التحميل...";
+        let users = JSON.parse(localStorage.getItem('afrah_local_users')) || {};
+        if (DB_URL) {
+            try {
+                const res = await fetch(`${DB_URL}/users.json`);
+                const cloudUsers = await res.json();
+                if (cloudUsers) users = { ...users, ...cloudUsers };
+            } catch(e) {}
+        }
+        const list = Object.values(users);
+        if (!list.length) { box.innerHTML = "لا يوجد زبائن مسجلون بعد"; return; }
+        box.innerHTML = list.map(u => {
+            const count = u.count || 0;
+            const win = count >= cfg.goal;
+            let waPhone = u.phone.replace(/^0/, '963');
+            const winMsg = `مبروك لقد حققت هدف ${cfg.goal} فاتورة و سيتم حسم نسبة ${cfg.discount}% من الفاتورة القادمة - ماركت الأفراح`;
+            return `
+            <div class="cust-row ${win ? 'cust-winner' : ''}">
+                <div>
+                    <strong>${u.name}</strong> (${count}/${cfg.goal})<br>
+                    <small style="color:var(--muted);">${u.phone}</small>
+                </div>
+                <div style="display:flex; gap:5px;">
+                    <button onclick="addOneManual('${u.phone}', ${count})" style="background:var(--gold); color:#000; padding:6px 10px; font-size:0.8rem;">+1 فاتورة</button>
+                    <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(winMsg)}" target="_blank" style="background:#25D366; color:#000; padding:6px 10px; border-radius:6px; text-decoration:none; font-size:0.8rem; font-weight:bold;">واتس 📲</a>
+                    <button onclick="resetCust('${u.phone}')" style="background:var(--red); color:#fff; padding:6px 10px; font-size:0.8rem;">تصفير</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    async function addOneManual(phone, currentCount) {
+        let allUsers = JSON.parse(localStorage.getItem('afrah_local_users')) || {};
+        if (allUsers[phone]) allUsers[phone].count = currentCount + 1;
+        localStorage.setItem('afrah_local_users', JSON.stringify(allUsers));
+        if (me && me.phone === phone) { me.count = currentCount + 1; localStorage.setItem('afrah_me', JSON.stringify(me)); syncMe(); }
+        if (DB_URL) {
+            try { await fetch(`${DB_URL}/users/${phone}.json`, { method: 'PATCH', body: JSON.stringify({ count: currentCount + 1 }) }); } catch(e) {}
+        }
+        loadCustomers();
+    }
+
+    async function resetCust(phone) {
+        if (!confirm("هل تريد تصفير عداد هذا الزبون؟")) return;
+        let allUsers = JSON.parse(localStorage.getItem('afrah_local_users')) || {};
+        if (allUsers[phone]) allUsers[phone].count = 0;
+        localStorage.setItem('afrah_local_users', JSON.stringify(allUsers));
+        if (me && me.phone === phone) { me.count = 0; localStorage.setItem('afrah_me', JSON.stringify(me)); syncMe(); }
+        if (DB_URL) {
+            try { await fetch(`${DB_URL}/users/${phone}.json`, { method: 'PATCH', body: JSON.stringify({ count: 0 }) }); } catch(e) {}
+        }
+        loadCustomers();
+    }
+
+    applyCfg();
+    renderOffers();
+    syncMe();
+</script>
+</body>
+</html>
