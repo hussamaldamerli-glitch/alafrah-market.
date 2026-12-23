@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ماركت الأفراح - التوصيل والمكافآت</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ماركت الأفراح">
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-light: #334155;
+            --gold: #f59e0b;
+            --gold-hover: #d97706;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --green: #10b981;
+            --red: #ef4444;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+        .install-strip {
+            background: #020617; color: var(--muted); text-align: center;
+            padding: 8px 12px; font-size: 0.8rem; border-bottom: 1px solid #1e293b;
+        }
+
+        header {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            text-align: center; padding: 24px 15px 18px;
+            border-bottom: 1px solid #334155;
+        }
+        header h1 { margin: 0; font-size: 1.9rem; color: var(--gold); }
+        header p { margin: 6px 0 0; font-size: 0.92rem; color: #cbd5e1; }
+
+        .delivery-badge {
+            background: rgba(16, 185, 129, 0.15); border: 1px solid var(--green);
+            color: #34d399; text-align: center; padding: 9px 15px;
+            margin: 14px auto; max-width: 560px; border-radius: 10px;
+            font-weight: bold; font-size: 0.9rem;
+        }
+
+        .container { max-width: 580px; margin: 0 auto; padding: 0 14px; }
+
+        .card {
+            background: var(--card); border-radius: 16px; padding: 18px;
+            margin-bottom: 16px; border: 1px solid #334155;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-top {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; gap: 8px;
+        }
+        .card-top h3 { margin: 0; font-size: 1.1rem; color: var(--text); }
+        .goal-tag {
+            background: rgba(245, 158, 11, 0.15); color: var(--gold);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%; padding: 12px; border: 1px solid #475569;
+            border-radius: 10px; font-size: 0.95rem; margin-bottom: 10px;
+            background: #0f172a; color: white;
+        }
+        input::placeholder, textarea::placeholder { color: #64748b; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+
+        button {
+            border: none; border-radius: 10px; padding: 12px 16px;
+            font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: 0.2s;
+        }
+        .btn-gold { background: var(--gold); color: #0f172a; width: 100%; }
+        .btn-gold:hover { background: var(--gold-hover); }
+        .btn-sub { background: var(--card-light); color: var(--text); padding: 6px 12px; font-size: 0.8rem; }
+        .btn-del { background: rgba(239, 68, 68, 0.2); color: #f87171; padding: 6px 12px; font-size: 0.8rem; }
+
+        .bar-wrap { background: #0f172a; height: 20px; border-radius: 10px; overflow: hidden; margin: 12px 0; border: 1px solid #334155; }
+        .bar-val {
+            background: linear-gradient(90deg, var(--gold), var(--green));
+            height: 100%; width: 0%; transition: 0.4s;
+            text-align: center; color: #0f172a; font-size: 0.78rem; font-weight: bold; line-height: 20px;
+        }
+
+        .offer-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; background: #0f172a; border-radius: 12px;
+            margin-bottom: 10px; border: 1px solid #334155; gap: 10px;
+        }
+        .offer-row:last-child { margin-bottom: 0; }
+        .offer-name { font-weight: bold; font-size: 1rem; color: #f8fafc; }
+        .offer-info { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+        .offer-tag { display: inline-block; color: var(--gold); font-size: 0.82rem; font-weight: bold; margin-top: 4px; }
+        .btn-plus { background: var(--gold); color: #0f172a; padding: 8px 14px; white-space: nowrap; }
+
+        .write-group { display: flex; gap: 8px; margin-bottom: 12px; }
+        .write-group input { margin-bottom: 0; }
+        .write-group button { background: var(--card-light); color: white; white-space: nowrap; }
+
+        .btn-ask { background: #2563eb; color: white; white-space: nowrap; padding: 0 16px; }
+        .btn-ask:hover { background: #1d4ed8; }
+
+        .cart-ul { list-style: none; padding: 0; margin: 0 0 14px; }
+        .cart-li {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #0f172a; padding: 10px 12px; border-radius: 10px;
+            margin-bottom: 8px; border: 1px solid #334155;
+        }
+        .qty-btns button { background: var(--card-light); color: white; width: 28px; height: 28px; padding: 0; margin: 0 4px; }
+
+        .invoice-note {
+            text-align: center;
+            color: var(--gold);
+            font-size: 0.88rem;
+            margin: 6px 0 12px;
+            font-weight: 500;
+        }
+
+        .btn-wa {
+            background: #25D366; color: #020617; width: 100%; padding: 14px;
+            font-size: 1.05rem; margin-top: 4px;
+        }
+
+        .footer-admin {
+            text-align: center; margin-top: 25px;
+        }
+        .footer-admin span {
+            color: #475569; font-size: 0.8rem; cursor: pointer;
+            padding: 6px 12px; border-radius: 6px;
+        }
+        .footer-admin span:hover { color: var(--gold); }
+
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.9);
+            z-index: 999; overflow-y: auto; padding: 20px 14px;
+        }
+        .modal-box {
+            max-width: 540px; margin: 20px auto; background: var(--card);
+            border-radius: 18px; padding: 20px; border: 1px solid var(--gold);
+        }
+        .admin-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="install-strip" id="installStrip">
+    📲 لتثبيت التطبيق على شاشتك: اضغط خيارات المتصفح (⋮ أو زر المشاركة) واختر <strong>"إضافة إلى الشاشة الرئيسية"</strong>
+</div>
+
+<header>
+    <h1>🛒 ماركت الأفراح</h1>
+    <p>توصيل سريع لباب بيتك • اجمع نقاطك واربح هدايا</p>
+</header>
+
+<div class="container">
+    <div class="delivery-badge">
+        🚚 التوصيل مجاني بالكامل ضمن نطاق قدسيا
+    </div>
+
+    <!-- 1. عداد المكافآت -->
+    <div class="card">
+        <div class="card-top">
+            <h3>🎁 عداد مكافآت ماركت الأفراح</h3>
+            <span class="goal-tag">الهدف: 350,000 ل.س</span>
+        </div>
+
+        <div id="regForm">
+            <p style="font-size: 0.85rem; color: var(--muted); margin-top: 0;">سجّل اسمك ورقمك مرة واحدة لتفعيل عداد مشترياتك:</p>
+            <input type="text" id="cName" placeholder="الاسم">
+            <input type="tel" id="cPhone" placeholder="رقم الموبايل">
+            <button class="btn-gold" onclick="saveUser()">تفعيل العداد وحفظ بياناتي</button>
+        </div>
+
+        <div id="userStats" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span>أهلاً بك: <strong id="uNameDisplay" style="color: var(--gold);"></strong></span>
+                <button class="btn-sub" onclick="editUser()">تعديل</button>
+            </div>
+            <p style="margin: 10px 0 4px; font-size: 0.9rem;">رصيد مشترياتك الحالي: <strong id="uBalance" style="color: var(--green); font-size: 1.05rem;">0</strong> ل.س</p>
+            <div class="bar-wrap"><div class="bar-val" id="uBar">0%</div></div>
+            <p id="uRemain" style="margin: 0; font-size: 0.85rem; color: var(--muted);">باقي لك <strong>350,000</strong> ل.س للحصول على قسيمة الهدية!</p>
+        </div>
+    </div>
+
+    <!-- 2. قائمة العروض والمواد المضافة من الإدارة فقط -->
+    <div class="card" id="offersCard" style="display: none;">
+        <div class="card-top">
+            <h3>🔥 عروض ومواد مميزة</h3>
+        </div>
+        <div id="offersList"></div>
+    </div>
+
+    <!-- 3. استفسار عن مادة وسعرها -->
+    <div class="card">
+        <div class="card-top">
+            <h3>❓ استفسار عن توفر مادة وسعرها</h3>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-top: 0;">اكتب اسم المادة وسنرد عليك فوراً على واتساب بالسعر والتوفر:</p>
+        <div class="write-group" style="margin-bottom: 0;">
+            <input type="text" id="inquiryInput" placeholder="مثلاً: كم سعر تنكة الزيت أو نوع قهوة معين؟" onkeypress="if(event.key==='Enter') sendInquiry()">
+            <button class="btn-ask" onclick="sendInquiry()">استفسار 📲</button>
+        </div>
+    </div>
+
+    <!-- 4. مربع الكتابة اليدوية + قائمة الطلبات -->
+    <div class="card">
+        <div class="card-top">
+            <h3>📝 قائمة طلباتك</h3>
+            <button class="btn-sub" onclick="clearCart()">مسح القائمة</button>
+        </div>
+
+        <div class="write-group">
+            <input type="text" id="manualInput" placeholder="✍️ اكتب أي غرض تريده بيدك هنا..." onkeypress="if(event.key==='Enter') addManual()">
+            <button onclick="addManual()">+ إضافة</button>
+        </div>
+
+        <ul class="cart-ul" id="cartUl">
+            <li style="text-align: center; color: var(--muted); padding: 12px 0; font-size: 0.9rem;">القائمة فارغة.. أضف من العروض أو اكتب طلبك أعلاه</li>
+        </ul>
+
+        <select id="zoneSelect">
+            <option value="ضمن نطاق قدسيا (توصيل مجاني 🚚)">المنطقة: ضمن نطاق قدسيا (توصيل مجاني 🚚)</option>
+            <option value="خارج نطاق قدسيا">المنطقة: خارج نطاق قدسيا</option>
+        </select>
+        <textarea id="addrInput" rows="2" placeholder="العنوان بالتفصيل في قدسيا (الحي، الشارع، البناء)..."></textarea>
+
+        <div class="invoice-note">🧾 سيتم إرسال الفاتورة مع الطلب</div>
+
+        <button class="btn-wa" onclick="sendWA()">🚀 إرسال الطلب لواتساب ماركت الأفراح</button>
+    </div>
+
+    <!-- زر الدخول للإدارة -->
+    <div class="footer-admin">
+        <span onclick="openAdminModal()">🔒 إدارة الماركت</span>
+    </div>
+</div>
+
+<!-- ==================== نافذة الإدارة (تفتح بالرمز السري) ==================== -->
+<div class="modal-overlay" id="adminModal">
+    <div class="modal-box">
+        <div class="card-top" style="border-bottom: 1px solid #334155; padding-bottom: 12px;">
+            <h3 style="color: var(--gold);">🔐 لوحة تحكم إدارة الماركت</h3>
+            <button class="btn-del" onclick="closeAdminModal()">إغلاق ✕</button>
+        </div>
+
+        <!-- 1. إضافة العروض -->
+        <h4 style="margin: 10px 0 8px; color: #e2e8f0;">1️⃣ إضافة عرض أو مادة معينة:</h4>
+        <input type="text" id="admOfferName" placeholder="اسم العرض أو المادة (مثلاً: عرض زيت 4 لتر)">
+        <input type="text" id="admOfferPrice" placeholder="السعر">
+        <input type="text" id="admOfferDesc" placeholder="تفاصيل إضافية (اختياري)">
+        <button class="btn-gold" style="margin-bottom: 14px;" onclick="adminAddOffer()">+ إضافة للقائمة</button>
+
+        <div id="admOffersContainer" style="margin-bottom: 18px;"></div>
+
+        <!-- 2. تحديث رصيد الزبون -->
+        <div style="border-top: 1px dashed #475569; padding-top: 14px; margin-bottom: 18px;">
+            <h4 style="margin: 0 0 8px; color: #e2e8f0;">2️⃣ تحديث رصيد مكافآت الزبون:</h4>
+            <input type="number" id="admBill" placeholder="أدخل قيمة الفاتورة (ل.س)">
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-gold" onclick="adminAddPoints()">+ إضافة للرصيد</button>
+                <button class="btn-del" style="white-space: nowrap;" onclick="adminResetPoints()">تصفير العداد</button>
+            </div>
+        </div>
+
+        <!-- 3. تغيير كلمة سر الإدارة -->
+        <div style="border-top: 1px dashed #475569; padding-top: 14px;">
+            <h4 style="margin: 0 0 8px; color: #e2e8f0;">3️⃣ تغيير كلمة سر الإدارة:</h4>
+            <input type="password" id="newAdminPass" placeholder="اكتب كلمة السر الجديدة">
+            <button class="btn-sub" style="width: 100%; padding: 10px;" onclick="changeAdminPassword()">💾 حفظ كلمة السر الجديدة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const WA_NUMBER = "963900000000"; // ضع رقم الواتساب هنا
+    const DEFAULT_ADMIN_CODE = "1234"; // الرمز السري الافتراضي للإدارة
+    const TARGET_GOAL = 350000;
+
+    let offers = JSON.parse(localStorage.getItem('afrah_custom_offers')) || [];
+    let cart = [];
+    let user = JSON.parse(localStorage.getItem('afrah_dark_user')) || null;
+
+    function getAdminCode() {
+        return localStorage.getItem('afrah_admin_pass') || DEFAULT_ADMIN_CODE;
+    }
+
+    if (new URLSearchParams(window.location.search).get('admin') === '1') {
+        setTimeout(openAdminModal, 300);
+    }
+
+    function renderOffers() {
+        const card = document.getElementById('offersCard');
+        const list = document.getElementById('offersList');
+        const admList = document.getElementById('admOffersContainer');
+
+        if (offers.length > 0) {
+            card.style.display = 'block';
+            list.innerHTML = offers.map(o => {
+                const fullTitle = o.price ? `${o.name} (${o.price})` : o.name;
+                return `
+                    <div class="offer-row">
+                        <div>
+                            <div class="offer-name">${o.name}</div>
+                            ${o.desc ? `<div class="offer-info">${o.desc}</div>` : ''}
+                            ${o.price ? `<span class="offer-tag">السعر: ${o.price}</span>` : ''}
+                        </div>
+                        <button class="btn-plus" onclick="addCart('${fullTitle.replace(/'/g, "\'")}')">+ أضف</button>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            card.style.display = 'none';
+        }
+
+        admList.innerHTML = offers.length ? offers.map((o, idx) => `
+            <div class="admin-item">
+                <span style="font-size:0.9rem;">${o.name} ${o.price ? `(السعر: ${o.price})` : ''}</span>
+                <button class="btn-del" onclick="adminDelOffer(${idx})">حذف</button>
+            </div>
+        `).join('') : '<p style="text-align:center; color:var(--muted); font-size:0.85rem;">لم تقم بإضافة أي عروض أو مواد بعد</p>';
+    }
+
+    function openAdminModal() {
+        const pass = prompt("أدخل كلمة سر الإدارة:");
+        if (pass === getAdminCode()) {
+            document.getElementById('adminModal').style.display = 'block';
+        } else if (pass !== null) {
+            alert("كلمة السر غير صحيحة!");
+        }
+    }
+
+    function closeAdminModal() {
+        document.getElementById('adminModal').style.display = 'none';
+    }
+
+    function changeAdminPassword() {
+        const newPass = document.getElementById('newAdminPass').value.trim();
+        if (!newPass || newPass.length < 4) {
+            return alert("يرجى إدخال كلمة سر جديدة مكونة من 4 خانات على الأقل!");
+        }
+        localStorage.setItem('afrah_admin_pass', newPass);
+        document.getElementById('newAdminPass').value = '';
+        alert("تم تغيير كلمة سر الإدارة بنجاح! استخدم كلمة السر الجديدة في المرة القادمة.");
+    }
+
+    function adminAddOffer() {
+        const name = document.getElementById('admOfferName').value.trim();
+        const price = document.getElementById('admOfferPrice').value.trim();
+        const desc = document.getElementById('admOfferDesc').value.trim();
+        if (!name) return alert("اكتب اسم العرض أو المادة أولاً");
+        offers.unshift({ name, price, desc });
+        localStorage.setItem('afrah_custom_offers', JSON.stringify(offers));
+        document.getElementById('admOfferName').value = '';
+        document.getElementById('admOfferPrice').value = '';
+        document.getElementById('admOfferDesc').value = '';
+        renderOffers();
+    }
+
+    function adminDelOffer(idx) {
+        if (confirm("حذف هذا العنصر؟")) {
+            offers.splice(idx, 1);
+            localStorage.setItem('afrah_custom_offers', JSON.stringify(offers));
+            renderOffers();
+        }
+    }
+
+    function adminAddPoints() {
+        if (!user) return alert("يجب تسجيل بيانات الزبون في الواجهة أولاً!");
+        const val = parseInt(document.getElementById('admBill').value);
+        if (!val || val <= 0) return alert("أدخل مبلغ الفاتورة");
+        user.balance += val;
+        localStorage.setItem('afrah_dark_user', JSON.stringify(user));
+        document.getElementById('admBill').value = '';
+        updateUserUI();
+        alert("تمت إضافة الرصيد بنجاح!");
+    }
+
+    function adminResetPoints() {
+        if (user && confirm("تصفير عداد الزبون؟")) {
+            user.balance = 0;
+            localStorage.setItem('afrah_dark_user', JSON.stringify(user));
+            updateUserUI();
+        }
+    }
+
+    function initUser() {
+        if (user) {
+            document.getElementById('regForm').style.display = 'none';
+            document.getElementById('userStats').style.display = 'block';
+            document.getElementById('uNameDisplay').textContent = user.name;
+            updateUserUI();
+        }
+    }
+
+    function saveUser() {
+        const name = document.getElementById('cName').value.trim();
+        const phone = document.getElementById('cPhone').value.trim();
+        if (!name || !phone) return alert("أدخل الاسم ورقم الموبايل");
+        user = { name, phone, balance: user ? user.balance : 0 };
+        localStorage.setItem('afrah_dark_user', JSON.stringify(user));
+        initUser();
+    }
+
+    function editUser() {
+        document.getElementById('cName').value = user.name;
+        document.getElementById('cPhone').value = user.phone;
+        document.getElementById('regForm').style.display = 'block';
+        document.getElementById('userStats').style.display = 'none';
+    }
+
+    function updateUserUI() {
+        const bal = user.balance || 0;
+        document.getElementById('uBalance').textContent = bal.toLocaleString();
+        const pct = Math.min(100, Math.round((bal / TARGET_GOAL) * 100));
+        const bar = document.getElementById('uBar');
+        bar.style.width = pct + "%";
+        bar.textContent = pct + "%";
+
+        const rem = TARGET_GOAL - bal;
+        document.getElementById('uRemain').innerHTML = rem <= 0
+            ? "🎉 <strong style='color:var(--green)'>مبروك! استحققت قسيمة الهدية!</strong>"
+            : `باقي لك <strong>${rem.toLocaleString()}</strong> ل.س للحصول على قسيمة الهدية!`;
+    }
+
+    function sendInquiry() {
+        const query = document.getElementById('inquiryInput').value.trim();
+        if (!query) return alert("يرجى كتابة اسم المادة التي تستفسر عنها!");
+        
+        let msg = `*استفسار عن مادة وسعر - ماركت الأفراح* ❓\n`;
+        if (user) msg += `الاسم: ${user.name}\n`;
+        msg += `------------------\n`;
+        msg += `المادة المطلوبة للاستفسار: *${query}*`;
+
+        document.getElementById('inquiryInput').value = '';
+        window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function addCart(title) {
+        const found = cart.find(x => x.title === title);
+        if (found) found.qty++;
+        else cart.push({ title, qty: 1 });
+        renderCart();
+    }
+
+    function addManual() {
+        const inp = document.getElementById('manualInput');
+        if (!inp.value.trim()) return;
+        addCart(inp.value.trim());
+        inp.value = '';
+    }
+
+    function chgQty(i, d) {
+        cart[i].qty += d;
+        if (cart[i].qty <= 0) cart.splice(i, 1);
+        renderCart();
+    }
+
+    function clearCart() {
+        cart = [];
+        renderCart();
+    }
+
+    function renderCart() {
+        const ul = document.getElementById('cartUl');
+        if (!cart.length) {
+            ul.innerHTML = '<li style="text-align: center; color: var(--muted); padding: 12px 0; font-size: 0.9rem;">القائمة فارغة.. أضف من العروض أو اكتب طلبك أعلاه</li>';
+            return;
+        }
+        ul.innerHTML = cart.map((item, idx) => `
+            <li class="cart-li">
+                <span>${item.title}</span>
+                <div class="qty-btns">
+                    <button onclick="chgQty(${idx}, -1)">-</button>
+                    <strong>${item.qty}</strong>
+                    <button onclick="chgQty(${idx}, 1)">+</button>
+                </div>
+            </li>
+        `).join('');
+    }
+
+    function sendWA() {
+        if (!cart.length) return alert("القائمة فارغة!");
+        const addr = document.getElementById('addrInput').value.trim();
+        if (!addr) return alert("يرجى كتابة العنوان بالتفصيل");
+        const zone = document.getElementById('zoneSelect').value;
+
+        let msg = `*طلب جديد - ماركت الأفراح* 🛒\n`;
+        msg += `الاسم: ${user ? user.name : 'غير مسجل'}\n`;
+        msg += `الموبايل: ${user ? user.phone : 'غير مسجل'}\n`;
+        msg += `النطاق: ${zone}\n`;
+        msg += `العنوان: ${addr}\n`;
+        msg += `------------------\n*الطلبات:*\n`;
+        cart.forEach((it, i) => msg += `${i + 1}. ${it.title} (${it.qty})\n`);
+        msg += `------------------\n🧾 سيتم إرسال الفاتورة مع الطلب`;
+
+        window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    renderOffers();
+    initUser();
+</script>
+</body>
+</html>
