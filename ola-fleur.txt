@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>علا فلور - لباقات ورد الساتان والهدايا</title>
+    <style>
+        :root {
+            --bg: #fdf8f5;
+            --card: #ffffff;
+            --primary: #9d174d;
+            --primary-dark: #831843;
+            --gold: #b45309;
+            --gold-light: #fef3c7;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #f3e8ff;
+        }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+        .top-strip { background: var(--primary); color: #fff; text-align: center; padding: 8px 12px; font-size: 0.85rem; }
+        header {
+            background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%);
+            text-align: center; padding: 26px 15px; border-bottom: 1px solid #fce7f3;
+        }
+        .logo-circle {
+            width: 68px; height: 68px; background: var(--primary); color: #fff;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; margin: 0 auto 10px; box-shadow: 0 4px 12px rgba(157,23,77,0.25);
+        }
+        header h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+        header p { margin: 6px 0 0; color: var(--gold); font-weight: 600; font-size: 0.95rem; }
+        .container { max-width: 560px; margin: 16px auto; padding: 0 14px; }
+        .card {
+            background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 16px;
+            border: 1px solid #fce7f3; box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+        .card h3 { margin: 0 0 14px; color: var(--primary); font-size: 1.15rem; border-bottom: 1px dashed #fbcfe8; padding-bottom: 8px; }
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+        input, select, textarea {
+            width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px;
+            margin-bottom: 12px; background: #fafafa; color: var(--text); font-size: 0.95rem;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+        button {
+            border: none; border-radius: 10px; padding: 12px 16px; font-weight: bold;
+            cursor: pointer; font-size: 0.95rem; transition: 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+        .btn-gold { background: var(--gold); color: #fff; width: 100%; }
+        .btn-wa { background: #25D366; color: #fff; width: 100%; font-size: 1.05rem; box-shadow: 0 4px 10px rgba(37,211,102,0.25); }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .chip {
+            padding: 8px 12px; border-radius: 20px; border: 1px solid #fbcfe8;
+            background: #fff1f2; color: var(--primary); font-size: 0.85rem; cursor: pointer; user-select: none;
+        }
+        .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .gal-item {
+            border: 1px solid #fce7f3; border-radius: 12px; overflow: hidden; background: #fff;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .gal-item img { width: 100%; height: 140px; object-fit: cover; background: #fdf2f8; }
+        .gal-body { padding: 10px; }
+        .gal-title { font-weight: bold; font-size: 0.9rem; margin-bottom: 4px; }
+        .gal-price { color: var(--gold); font-weight: bold; font-size: 0.85rem; margin-bottom: 8px; }
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+            z-index: 999; overflow-y: auto; padding: 16px;
+        }
+        .modal-box {
+            max-width: 500px; margin: 20px auto; background: #fff; border-radius: 16px;
+            padding: 20px; border: 2px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-strip" id="topStripTxt">✨ تفصيل باقات ورد الساتان والهدايا الفاخرة حسب الطلب ✨</div>
+
+<header>
+    <div class="logo-circle">🌹</div>
+    <h1 id="storeTitleTxt">علا فلور - Ola Fleur</h1>
+    <p id="storeSubTxt">لمسة فخامة تدوم طويلاً • توصيل لجميع المناطق</p>
+</header>
+
+<div class="container">
+    <!-- 1. معلومات الزبون -->
+    <div class="card">
+        <h3>👤 بيانات الزبون</h3>
+        <input type="text" id="custName" placeholder="الاسم الكامل">
+        <input type="tel" id="custPhone" placeholder="رقم الموبايل">
+        <input type="text" id="custAddr" placeholder="العنوان / المنطقة">
+        <input type="text" id="custDate" placeholder="موعد المناسبة أو التسليم (اختياري)">
+        <button class="btn-primary" onclick="saveCustomerData()">💾 حفظ بياناتي</button>
+    </div>
+
+    <!-- 2. طلب صور من المتجر -->
+    <div class="card">
+        <h3>📸 اطلب صوراً وأسعاراً على واتساب</h3>
+        <label>اختر نوع الباقات التي تود مشاهدة صورها:</label>
+        <select id="photoCategory">
+            <option value="باقات ورد ساتان بتاج وإضاءة ملكية">باقات ورد ساتان بتاج وإضاءة ملكية</option>
+            <option value="باقات تغليف أسود وحواف ذهبية">باقات تغليف أسود وحواف ذهبية</option>
+            <option value="باقات تخرج ومناسبات خاصة">باقات تخرج ومناسبات خاصة</option>
+            <option value="بوكسات ورد وشوكولا وهدايا">بوكسات ورد وشوكولا وهدايا</option>
+        </select>
+        <button class="btn-gold" onclick="requestPhotosWA()">📲 إرسال طلب الصور عبر واتساب</button>
+    </div>
+
+    <!-- 3. معرض الأعمال -->
+    <div class="card" id="galleryCard" style="display:none;">
+        <h3>🖼️ معرض تصاميم علا فلور</h3>
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+
+    <!-- 4. صمم باقتك على ذوقك -->
+    <div class="card">
+        <h3>🎨 صمّم باقتك على ذوقك (جميع الخانات اختيارية)</h3>
+        <label>عدد الوردات (اختياري):</label>
+        <input type="text" id="bCount" placeholder="مثلاً: 15 وردة، 25 وردة، أو حسب الميزانية...">
+        
+        <label>لون الورد (اختياري):</label>
+        <input type="text" id="bColor" placeholder="مثلاً: أحمر مخملي، أبيض، وردي، أو دمج لونين...">
+        
+        <label>نوع ولون التغليف (اختياري):</label>
+        <input type="text" id="bWrap" placeholder="مثلاً: تغليف أسود بحواف ذهبية، أبيض شفاف...">
+
+        <label>إضافات ملكية (اضغط للاختيار - اختياري):</label>
+        <div class="chips" id="addonChips">
+            <div class="chip" onclick="toggleChip(this)">👑 تاج ملكي</div>
+            <div class="chip" onclick="toggleChip(this)">✨ إضاءة LED</div>
+            <div class="chip" onclick="toggleChip(this)">🦋 فراشات ذهبية</div>
+            <div class="chip" onclick="toggleChip(this)">🍫 شوكولا فاخرة</div>
+        </div>
+
+        <label>إضافات أخرى أو ملاحظات (اختياري):</label>
+        <input type="text" id="bExtra" placeholder="اكتب أي إضافة أخرى بيدك هنا...">
+
+        <label>عبارة كرت الإهداء (اختياري):</label>
+        <textarea id="bCardMsg" rows="2" placeholder="اكتب العبارة التي تريد طباعتها على الكرت..."></textarea>
+
+        <button class="btn-wa" onclick="sendCustomBouquet()">🚀 إرسال تصميم الباقة لواتساب</button>
+    </div>
+
+    <!-- زر الإدارة -->
+    <div style="text-align:center; margin-top:20px;">
+        <button onclick="openAdminBox()" style="background:transparent; color:var(--muted); font-size:0.85rem; text-decoration:underline;">🔒 إدارة المتجر</button>
+    </div>
+</div>
+
+<!-- نافذة تسجيل الدخول للإدارة -->
+<div class="modal" id="loginModal">
+    <div class="modal-box">
+        <h3 style="margin-top:0; color:var(--primary);">🔐 دخول الإدارة</h3>
+        <input type="password" id="adminPassInput" placeholder="أدخل كلمة السر (الافتراضية: 1234)">
+        <div style="display:flex; gap:8px;">
+            <button class="btn-primary" onclick="verifyAdmin()">دخول</button>
+            <button onclick="closeModals()" style="background:#e5e7eb; color:#374151;">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة لوحة الإدارة -->
+<div class="modal" id="adminModal">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding-bottom:10px; margin-bottom:14px;">
+            <h3 style="margin:0; color:var(--primary);">⚙️ لوحة تحكم علا فلور</h3>
+            <button onclick="closeModals()" style="background:#ef4444; color:#fff; padding:6px 12px;">إغلاق ✕</button>
+        </div>
+
+        <h4 style="margin:0 0 8px;">1️⃣ إعدادات المتجر والواتساب:</h4>
+        <label>رقم واتساب استقبال الطلبات (مع الرمز الدولي):</label>
+        <input type="text" id="cfgWa">
+        <label>اسم المتجر:</label>
+        <input type="text" id="cfgTitle">
+        <label>الوصف الفرعي:</label>
+        <input type="text" id="cfgSub">
+        <label>نص الشريط العلوي:</label>
+        <input type="text" id="cfgStrip">
+        <label>كلمة سر الإدارة:</label>
+        <input type="text" id="cfgPass">
+        <button class="btn-primary" onclick="saveAdminSettings()" style="margin-bottom:18px;">💾 حفظ التعديلات</button>
+
+        <h4 style="border-top:1px dashed #d1d5db; padding-top:14px; margin:0 0 8px;">2️⃣ إضافة باقة جديدة للمعرض:</h4>
+        <input type="text" id="newItemName" placeholder="اسم الباقة (مثلاً: باقة 30 وردة حمراء)">
+        <input type="text" id="newItemPrice" placeholder="السعر (مثلاً: 150,000 ل.س)">
+        <label>اختر صورة الباقة من الاستوديو:</label>
+        <input type="file" id="newItemImg" accept="image/*">
+        <button class="btn-gold" onclick="addGalleryItem()" style="margin-bottom:14px;">+ إضافة للمعرض</button>
+        <div id="adminGalleryList"></div>
+
+        <h4 style="border-top:1px dashed #d1d5db; padding-top:14px; margin:14px 0 8px;">3️⃣ إرسال خيارات باقات لزبون على واتساب:</h4>
+        <input type="tel" id="targetCustPhone" placeholder="رقم واتساب الزبون (مثلاً: 0933xxxxxx)">
+        <textarea id="optionsMsgText" rows="3">أهلاً بك في علا فلور 🌹 تفضل رابط متجرنا لتصفح أحدث باقات ورد الساتان وتصميم باقتك على ذوقك:</textarea>
+        <button class="btn-wa" onclick="sendOptionsToCustomer()">📲 إرسال الخيارات للزبون</button>
+    </div>
+</div>
+
+<script>
+    let storeCfg = {
+        wa: "963950002131",
+        title: "علا فلور - Ola Fleur",
+        sub: "لمسة فخامة تدوم طويلاً • توصيل لجميع المناطق",
+        strip: "✨ تفصيل باقات ورد الساتان والهدايا الفاخرة حسب الطلب ✨",
+        pass: "1234"
+    };
+    let gallery = [];
+
+    try {
+        const savedCfg = localStorage.getItem('olafleur_cfg');
+        if (savedCfg) storeCfg = JSON.parse(savedCfg);
+        const savedGal = localStorage.getItem('olafleur_gal');
+        if (savedGal) gallery = JSON.parse(savedGal);
+    } catch(e) {}
+
+    function applyStoreConfig() {
+        document.getElementById('storeTitleTxt').textContent = storeCfg.title;
+        document.getElementById('storeSubTxt').textContent = storeCfg.sub;
+        document.getElementById('topStripTxt').textContent = storeCfg.strip;
+    }
+
+    function loadCustomerData() {
+        try {
+            const u = JSON.parse(localStorage.getItem('olafleur_cust'));
+            if (u) {
+                document.getElementById('custName').value = u.name || '';
+                document.getElementById('custPhone').value = u.phone || '';
+                document.getElementById('custAddr').value = u.addr || '';
+                document.getElementById('custDate').value = u.date || '';
+            }
+        } catch(e) {}
+    }
+
+    function saveCustomerData() {
+        const u = {
+            name: document.getElementById('custName').value.trim(),
+            phone: document.getElementById('custPhone').value.trim(),
+            addr: document.getElementById('custAddr').value.trim(),
+            date: document.getElementById('custDate').value.trim()
+        };
+        try { localStorage.setItem('olafleur_cust', JSON.stringify(u)); } catch(e) {}
+        alert("تم حفظ بياناتك بنجاح!");
+    }
+
+    function toggleChip(el) {
+        el.classList.toggle('active');
+    }
+
+    function renderGallery() {
+        const card = document.getElementById('galleryCard');
+        const grid = document.getElementById('galleryGrid');
+        const admList = document.getElementById('adminGalleryList');
+
+        if (gallery.length > 0) {
+            card.style.display = 'block';
+            grid.innerHTML = gallery.map((item, i) => `
+                <div class="gal-item">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="gal-body">
+                        <div class="gal-title">${item.name}</div>
+                        <div class="gal-price">${item.price}</div>
+                        <button class="btn-primary" style="padding:7px; font-size:0.8rem;" onclick="orderGalleryItem(${i})">اطلب هذه الباقة</button>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            card.style.display = 'none';
+        }
+
+        admList.innerHTML = gallery.map((item, i) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#f9fafb; padding:8px; border-radius:8px; margin-bottom:6px; border:1px solid #e5e7eb;">
+                <span style="font-size:0.85rem;">${item.name} (${item.price})</span>
+                <button onclick="deleteGalleryItem(${i})" style="background:#ef4444; color:#fff; padding:4px 8px; font-size:0.8rem;">حذف</button>
+            </div>
+        `).join('');
+    }
+
+    function orderGalleryItem(idx) {
+        const item = gallery[idx];
+        const name = document.getElementById('custName').value.trim() || 'غير محدد';
+        const phone = document.getElementById('custPhone').value.trim() || 'غير محدد';
+        const addr = document.getElementById('custAddr').value.trim() || 'غير محدد';
+        const date = document.getElementById('custDate').value.trim() || 'غير محدد';
+
+        let msg = `*طلب باقة من المعرض - ${storeCfg.title}* 🌹\n`;
+        msg += `الباقة: ${item.name}\n`;
+        msg += `السعر: ${item.price}\n`;
+        msg += `------------------\n`;
+        msg += `الاسم: ${name}\nالموبايل: ${phone}\nالعنوان: ${addr}\nالموعد: ${date}`;
+        window.open(`https://wa.me/${storeCfg.wa}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function requestPhotosWA() {
+        const cat = document.getElementById('photoCategory').value;
+        const name = document.getElementById('custName').value.trim();
+        let msg = `مرحباً ${storeCfg.title} 🌹\n`;
+        if (name) msg += `الاسم: ${name}\n`;
+        msg += `أرغب بمشاهدة صور وأسعار: *${cat}*`;
+        window.open(`https://wa.me/${storeCfg.wa}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function sendCustomBouquet() {
+        const name = document.getElementById('custName').value.trim() || 'غير محدد';
+        const phone = document.getElementById('custPhone').value.trim() || 'غير محدد';
+        const addr = document.getElementById('custAddr').value.trim() || 'غير محدد';
+        const date = document.getElementById('custDate').value.trim() || 'غير محدد';
+
+        const count = document.getElementById('bCount').value.trim();
+        const color = document.getElementById('bColor').value.trim();
+        const wrap = document.getElementById('bWrap').value.trim();
+        const extra = document.getElementById('bExtra').value.trim();
+        const cardMsg = document.getElementById('bCardMsg').value.trim();
+
+        const activeChips = Array.from(document.querySelectorAll('#addonChips .chip.active')).map(c => c.textContent);
+
+        let msg = `*طلب تصميم باقة خاصة - ${storeCfg.title}* 🎨🌹\n`;
+        if (count) msg += `• عدد الورد: ${count}\n`;
+        if (color) msg += `• لون الورد: ${color}\n`;
+        if (wrap) msg += `• التغليف: ${wrap}\n`;
+        if (activeChips.length) msg += `• الإضافات: ${activeChips.join(' + ')}\n`;
+        if (extra) msg += `• إضافات أخرى: ${extra}\n`;
+        if (cardMsg) msg += `• عبارة الكرت: "${cardMsg}"\n`;
+        msg += `------------------\n`;
+        msg += `الاسم: ${name}\nالموبايل: ${phone}\nالعنوان: ${addr}\nالموعد: ${date}`;
+
+        window.open(`https://wa.me/${storeCfg.wa}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openAdminBox() {
+        document.getElementById('adminPassInput').value = '';
+        document.getElementById('loginModal').style.display = 'block';
+    }
+
+    function closeModals() {
+        document.getElementById('loginModal').style.display = 'none';
+        document.getElementById('adminModal').style.display = 'none';
+    }
+
+    function verifyAdmin() {
+        const entered = document.getElementById('adminPassInput').value.trim();
+        if (entered === storeCfg.pass) {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('cfgWa').value = storeCfg.wa;
+            document.getElementById('cfgTitle').value = storeCfg.title;
+            document.getElementById('cfgSub').value = storeCfg.sub;
+            document.getElementById('cfgStrip').value = storeCfg.strip;
+            document.getElementById('cfgPass').value = storeCfg.pass;
+            document.getElementById('adminModal').style.display = 'block';
+        } else {
+            alert("كلمة السر غير صحيحة!");
+        }
+    }
+
+    function saveAdminSettings() {
+        storeCfg.wa = document.getElementById('cfgWa').value.trim() || "963950002131";
+        storeCfg.title = document.getElementById('cfgTitle').value.trim() || "علا فلور - Ola Fleur";
+        storeCfg.sub = document.getElementById('cfgSub').value.trim();
+        storeCfg.strip = document.getElementById('cfgStrip').value.trim();
+        storeCfg.pass = document.getElementById('cfgPass').value.trim() || "1234";
+        try { localStorage.setItem('olafleur_cfg', JSON.stringify(storeCfg)); } catch(e) {}
+        applyStoreConfig();
+        alert("تم حفظ تعديلات المتجر بنجاح!");
+    }
+
+    function addGalleryItem() {
+        const name = document.getElementById('newItemName').value.trim();
+        const price = document.getElementById('newItemPrice').value.trim();
+        const fileInp = document.getElementById('newItemImg');
+        if (!name || !fileInp.files.length) return alert("يرجى إدخال اسم الباقة واختيار صورة!");
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxW = 500;
+                const scale = maxW / img.width;
+                canvas.width = maxW;
+                canvas.height = img.height * scale;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+                gallery.unshift({ name, price, img: compressedDataUrl });
+                try { localStorage.setItem('olafleur_gal', JSON.stringify(gallery)); } catch(err) {
+                    alert("الذاكرة ممتلئة، احذف بعض الصور القديمة.");
+                }
+                document.getElementById('newItemName').value = '';
+                document.getElementById('newItemPrice').value = '';
+                fileInp.value = '';
+                renderGallery();
+                alert("تمت إضافة الباقة إلى المعرض!");
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(fileInp.files[0]);
+    }
+
+    function deleteGalleryItem(idx) {
+        if (confirm("هل تريد حذف هذه الباقة من المعرض؟")) {
+            gallery.splice(idx, 1);
+            try { localStorage.setItem('olafleur_gal', JSON.stringify(gallery)); } catch(e) {}
+            renderGallery();
+        }
+    }
+
+    function sendOptionsToCustomer() {
+        let phone = document.getElementById('targetCustPhone').value.trim().replace(/\s+/g, '');
+        if (!phone) return alert("أدخل رقم هاتف الزبون!");
+        phone = phone.replace(/^0/, '963');
+        const text = document.getElementById('optionsMsgText').value.trim() + "\n" + window.location.href;
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    applyStoreConfig();
+    loadCustomerData();
+    renderGallery();
+</script>
+</body>
+</html>
